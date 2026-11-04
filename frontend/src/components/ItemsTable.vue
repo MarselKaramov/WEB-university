@@ -15,7 +15,6 @@ const { items } = storeToRefs(useItemsStore())
           <th>ID</th>
           <th>Номер заявки</th>
           <th>Заголовок</th>
-          <th>Site ID</th>
           <th>Статус</th>
         </tr>
       </thead>
@@ -24,7 +23,6 @@ const { items } = storeToRefs(useItemsStore())
           <td>{{ item.id }}</td>
           <td>{{ item.number }}</td>
           <td>{{ item.title }}</td>
-          <td>{{ item.siteId }}</td>
           <td>{{ item.status }}</td>
         </tr>
       </tbody>

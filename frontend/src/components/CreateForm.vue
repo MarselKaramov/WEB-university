@@ -1,17 +1,63 @@
-<script></script>
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { useItemsStore } from '@/stores/items'
+
+const router = useRouter()
+const itemsStore = useItemsStore()
+
+const form = ref({
+  title: '',
+  number: null,
+  description: '',
+})
+
+const error = ref('')
+
+function onCreate() {
+  const title = form.value.title.trim()
+  const number = form.value.number
+  const description = form.value.description
+
+  if (title.length < 5 || title.length > 80) {
+    error.value = 'Длина темы должна быть от 5 до 80 символов'
+    return
+  }
+
+  if (!Number.isInteger(number) || number <= 0) {
+    error.value = 'Номер должен быть целым числом больше нуля'
+    return
+  }
+
+  if (description.length < 10 || description.length > 500) {
+    error.value = 'Длина описания должна быть от 10 до 500 символов'
+    return
+  }
+
+  error.value = ''
+
+  itemsStore.addItem({ title, number, description })
+
+  form.value = { title: '', number: null, description: '' }
+  router.push('/list')
+}
+</script>
 
 <template>
-  <form @submit.prevent>
+  <form @submit.prevent="onCreate">
     <h1>Создание заявки</h1>
 
     <label for="title">Тема, 5–80 символов</label>
-    <input id="title" name="title" autofocus>
+    <input id="title" v-model="form.title" autofocus>
 
     <label for="number">Номер заявки</label>
-    <input id="number" name="number" type="number">
+    <input id="number" v-model.number="form.number" type="number">
 
     <label for="description">Описание, 10–500 символов</label>
-    <textarea id="description" name="description"></textarea>
+    <textarea id="description" v-model="form.description"></textarea>
+
+    <p v-if="error" class="error">{{ error }}</p>
 
     <button type="submit">Создать</button>
   </form>
@@ -63,6 +109,12 @@ textarea:focus {
 textarea {
   min-height: 100px;
   resize: vertical;
+}
+
+.error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
 }
 
 button {
