@@ -1,43 +1,72 @@
 <script></script>
 
-<template >
-	<form @submit.prevent>
-		<h1>Вход</h1>
-		
-		<label for="login">Логин</label>
-		<input id="login" name="login" autofocus>
+<template>
+  <form @submit.prevent>
+    <h1>Вход</h1>
 
-		<label for="pass">Пароль</label>
-		<input id="pass" name="pass" autofocus>
+    <label for="login">Логин</label>
+    <input id="login" name="login" autofocus>
 
-		<button>Войти</button>
-	</form>
+    <label for="pass">Пароль</label>
+    <input id="pass" name="pass" type="password">
+
+    <button>Войти</button>
+  </form>
 </template>
 
 <style scoped>
-	 h1 {
-    margin: 0;
-    color: #4970dd;
-  }
-  form {
-    width: 50%;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  input {
-    padding: 6px 10px;
-    border: 1px solid #93c5fd;
-    border-radius: 4px;
-    outline: none;
-  }
-  button {
-    margin-top: 5px;
-    padding: 6px 10px;
-    color: #fff;
-    background: #4970dd;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-  }
+form {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-align: center;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+input {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  background: #fff;
+}
+
+input:focus {
+  border-color: var(--primary);
+}
+
+button {
+  margin-top: 8px;
+  padding: 10px 14px;
+  color: #fff;
+  font-weight: 600;
+  background: var(--primary);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--primary-hover);
+}
 </style>

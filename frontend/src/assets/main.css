@@ -1,0 +1,48 @@
+:root {
+  --bg: #eef2f7;
+  --bg-accent: #e3ebf6;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --primary: #3b6fd4;
+  --primary-hover: #2f5bb8;
+  --border: #c5d4ea;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(30, 41, 59, 0.08);
+  --font: 'Manrope', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at top, var(--bg-accent), transparent 55%),
+    var(--bg);
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
