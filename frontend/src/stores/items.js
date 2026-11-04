@@ -1,25 +1,31 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+import { createTicket, getTickets } from '@/api/applications'
+
 export const useItemsStore = defineStore('items', () => {
-  const items = ref([
-    { id: 1, number: 'A-1', title: 'Насос не запускается', status: 'New', description: '' },
-    { id: 2, number: 'A-2', title: 'Проверить вентиль', status: 'InProgress', description: '' },
-  ])
+  const items = ref([])
+  const loading = ref(false)
+  const error = ref('')
 
-  function addItem({ title, description }) {
-    const nextId = items.value.length
-      ? Math.max(...items.value.map((item) => item.id)) + 1
-      : 1
+  async function loadItems() {
+    loading.value = true
+    error.value = ''
 
-    items.value.push({
-      id: nextId,
-      number: `A-${nextId}`,
-      title,
-      description,
-      status: 'New',
-    })
+    try {
+      items.value = await getTickets()
+    } catch (e) {
+      items.value = []
+      error.value = e.message
+    } finally {
+      loading.value = false
+    }
   }
 
-  return { items, addItem }
+  async function addItem(body) {
+    const created = await createTicket(body)
+    items.value.push(created)
+  }
+
+  return { items, loading, error, loadItems, addItem }
 })

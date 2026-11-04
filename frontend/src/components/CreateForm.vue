@@ -14,8 +14,9 @@ const form = ref({
 })
 
 const error = ref('')
+const pending = ref(false)
 
-function onCreate() {
+async function onCreate() {
   const title = form.value.title.trim()
   const number = form.value.number
   const description = form.value.description
@@ -36,11 +37,17 @@ function onCreate() {
   }
 
   error.value = ''
+  pending.value = true
 
-  itemsStore.addItem({ title, number, description })
-
-  form.value = { title: '', number: null, description: '' }
-  router.push('/list')
+  try {
+    await itemsStore.addItem({ title, number, description })
+    form.value = { title: '', number: null, description: '' }
+    router.push('/list')
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    pending.value = false
+  }
 }
 </script>
 
@@ -59,7 +66,7 @@ function onCreate() {
 
     <p v-if="error" class="error">{{ error }}</p>
 
-    <button type="submit">Создать</button>
+    <button type="submit" :disabled="pending">Создать</button>
   </form>
 </template>
 
@@ -130,5 +137,10 @@ button {
 
 button:hover {
   background: var(--primary-hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 </style>

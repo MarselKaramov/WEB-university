@@ -1,15 +1,26 @@
 <script setup>
 import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
 
 import { useItemsStore } from '@/stores/items'
 
-const { items } = storeToRefs(useItemsStore())
+const itemsStore = useItemsStore()
+const { items, loading, error } = storeToRefs(itemsStore)
+
+onMounted(() => {
+  itemsStore.loadItems()
+})
 </script>
 
 <template>
   <div class="table-wrap">
     <h1>Список заявок</h1>
-    <table>
+
+    <p v-if="loading">Загрузка...</p>
+    <p v-else-if="error" class="error">{{ error }}</p>
+    <p v-else-if="items.length === 0">Заявок пока нет</p>
+
+    <table v-else>
       <thead>
         <tr>
           <th>ID</th>
@@ -47,6 +58,15 @@ h1 {
   font-weight: 700;
   color: var(--primary);
   text-align: center;
+}
+
+p {
+  margin: 0;
+  text-align: center;
+}
+
+.error {
+  color: #b91c1c;
 }
 
 table {
