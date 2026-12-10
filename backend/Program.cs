@@ -3,10 +3,13 @@ using backend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<AppExceptionFilter>();
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<IApplicationService, ApplicationService>();
+builder.Services.AddSingleton<IApplicationService, ApplicationService>();
 
 var app = builder.Build();
 
