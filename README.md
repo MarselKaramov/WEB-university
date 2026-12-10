@@ -24,8 +24,21 @@ dotnet run
 
 - API: http://localhost:5000
 - Swagger: http://localhost:5000/swagger (страница интерфейса: http://localhost:5000/swagger/index.html)
-- Данные заявок пока в памяти, после перезапуска пропадут.
+- API пока хранит заявки в памяти: после перезапуска сервера они пропадают. К PostgreSQL код ещё не подключён.
 - `/health` проверяет только доступность процесса (`liveness`), а не создание заявки.
+
+## База данных
+
+Учебная база `course_applications`. Пароль вводится при подключении и в репозиторий не записывается. Повторный запуск `schema.sql` удаляет и создаёт таблицы этой работы заново, затем нужен `seed.sql`.
+
+```bash
+createdb -U postgres course_applications
+psql -U postgres -d course_applications -f db/schema.sql
+psql -U postgres -d course_applications -f db/seed.sql
+psql -U postgres -d course_applications -f db/queries.sql
+```
+
+Если `psql` не находится, он лежит в `C:\Program Files\PostgreSQL\18\bin`. Данные в PostgreSQL остаются после перезапуска службы.
 
 Имена маршрутов: заявка `/api/applications`, должность `postId`, исполнитель `hrId`.
 
