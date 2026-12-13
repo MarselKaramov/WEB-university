@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Заявки ЛР8",
-    "description": "Запускать по порядку на чистом сервере http://localhost:5000. Данные в памяти.",
+    "description": "Запускать по порядку на http://localhost:5000. Данные в PostgreSQL.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

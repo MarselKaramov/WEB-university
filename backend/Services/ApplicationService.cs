@@ -1,5 +1,8 @@
+using backend.Data;
 using backend.Dtos;
 using backend.Models;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace backend.Services;
 
@@ -7,18 +10,23 @@ public class ApplicationService : IApplicationService
 {
     private static readonly HashSet<string> Statuses = ["New", "InProgress", "Closed", "Cancelled"];
 
-    private readonly List<Application> _items = [];
+    private readonly AppDbContext _db;
     private readonly ILogger<ApplicationService> _logger;
-    private int _nextId = 1;
 
-    public ApplicationService(ILogger<ApplicationService> logger)
+    public ApplicationService(AppDbContext db, ILogger<ApplicationService> logger)
     {
+        _db = db;
         _logger = logger;
     }
 
     public List<ApplicationResponse> GetAll()
     {
-        return _items.Select(ToResponse).ToList();
+        return _db.Applications
+            .OrderByDescending(item => item.CreatedAt)
+            .AsNoTracking()
+            .ToList()
+            .Select(ToResponse)
+            .ToList();
     }
 
     public ApplicationResponse Get(int id)
@@ -48,22 +56,41 @@ public class ApplicationService : IApplicationService
 
         try
         {
+            if (!_db.Posts.Any(post => post.Id == request.PostId))
+            {
+                throw new AppException(400, "Должность с таким post_id не найдена");
+            }
+
+            var author = _db.Users.OrderBy(user => user.Id).FirstOrDefault()
+                ?? throw new InvalidOperationException("В базе нет пользователя-автора");
+
+            var number = (_db.Applications.Max(item => (int?)item.Number) ?? 0) + 1;
             var item = new Application
             {
-                Id = _nextId,
-                Number = _nextId,
+                Number = number,
                 Title = title,
                 Description = description,
                 PostId = request.PostId,
+                DepartmentId = author.DepartmentId,
                 Status = "New",
+                CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified),
+                CreatedByUserId = author.Id,
                 AssigneeUserId = null
             };
 
-            _nextId++;
-            _items.Add(item);
+            _db.Applications.Add(item);
+            _db.SaveChanges();
             return ToResponse(item);
         }
-        catch (Exception ex) when (ex is not AppException)
+        catch (AppException)
+        {
+            throw;
+        }
+        catch (DbUpdateException ex) when (IsDuplicateNumber(ex))
+        {
+            throw new AppException(409, "Номер заявки уже занят");
+        }
+        catch (Exception ex)
         {
             _logger.LogError(
                 "CreateApplication failed; post_id={PostId}; error={Error}",
@@ -82,7 +109,13 @@ public class ApplicationService : IApplicationService
             throw new AppException(400, "assigneeUserId должен быть целым числом больше нуля");
         }
 
+        if (!_db.Users.Any(user => user.Id == request.AssigneeUserId))
+        {
+            throw new AppException(400, "Пользователь с таким assigneeUserId не найден");
+        }
+
         item.AssigneeUserId = request.AssigneeUserId;
+        _db.SaveChanges();
         return ToResponse(item);
     }
 
@@ -102,13 +135,21 @@ public class ApplicationService : IApplicationService
         }
 
         item.Status = status;
+        _db.SaveChanges();
         return ToResponse(item);
     }
 
     private Application Find(int id)
     {
-        return _items.FirstOrDefault(item => item.Id == id)
+        return _db.Applications.FirstOrDefault(item => item.Id == id)
             ?? throw new AppException(404, "Заявка не найдена");
+    }
+
+    private static bool IsDuplicateNumber(DbUpdateException ex)
+    {
+        return ex.InnerException is PostgresException pg
+            && pg.SqlState == PostgresErrorCodes.UniqueViolation
+            && (pg.ConstraintName?.Contains("number", StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
     private static ApplicationResponse ToResponse(Application item)

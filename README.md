@@ -24,19 +24,21 @@ dotnet run
 
 - API: http://localhost:5000
 - Swagger: http://localhost:5000/swagger (страница интерфейса: http://localhost:5000/swagger/index.html)
-- API пока хранит заявки в памяти: после перезапуска сервера они пропадают. К PostgreSQL код ещё не подключён.
+- Заявки хранятся в PostgreSQL. Перед первым запуском нужна строка подключения в user-secrets и применённая миграция, см. раздел «База данных».
 - `/health` проверяет только доступность процесса (`liveness`), а не создание заявки.
 
 ## База данных
 
-Учебная база `course_applications`. Пароль вводится при подключении и в репозиторий не записывается. Повторный запуск `schema.sql` удаляет и создаёт таблицы этой работы заново, затем нужен `seed.sql`.
+Учебная база `course_applications`. Пароль только в user-secrets, в репозиторий он не записывается. Таблицы создаёт миграция EF Core. `db/schema.sql` остаётся справочником той же схемы с ЛР9.
 
 ```bash
 createdb -U postgres course_applications
-psql -U postgres -d course_applications -f db/schema.sql
-psql -U postgres -d course_applications -f db/seed.sql
-psql -U postgres -d course_applications -f db/queries.sql
+cd backend
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_applications;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+dotnet ef database update
 ```
+
+При старте API, если справочники пустые, сервер добавляет роли, подразделения, должности и пользователей. У пользователей в поле `password_hash` стоит заглушка `dev-hash`. Пользователь с id 5 нужен примеру `assigneeUserId` из коллекции.
 
 Имена маршрутов: заявка `/api/applications`, должность `post_id`, исполнитель `assigneeUserId`.
 

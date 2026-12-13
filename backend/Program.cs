@@ -1,5 +1,7 @@
+using backend.Data;
 using backend.Models;
 using backend.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +11,10 @@ builder.Services.AddControllers(options =>
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddSingleton<IApplicationService, ApplicationService>();
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
+        .AddInterceptors(new Utf8ConnectionInterceptor()));
+builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -21,6 +26,15 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (db.Database.CanConnect() && RolesTableExists(db))
+    {
+        DbSeeder.Seed(db);
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -41,3 +55,27 @@ app.MapGet("/info", (IHostEnvironment env) => Results.Ok(new InfoResponse
 }));
 
 app.Run();
+
+static bool RolesTableExists(AppDbContext db)
+{
+    var connection = db.Database.GetDbConnection();
+    var wasOpen = connection.State == System.Data.ConnectionState.Open;
+    if (!wasOpen)
+    {
+        connection.Open();
+    }
+
+    try
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'roles'";
+        return command.ExecuteScalar() is not null;
+    }
+    finally
+    {
+        if (!wasOpen)
+        {
+            connection.Close();
+        }
+    }
+}
