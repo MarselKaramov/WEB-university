@@ -8,5 +8,5 @@ public class Application
     public string Description { get; set; } = "";
     public int PostId { get; set; }
     public string Status { get; set; } = "New";
-    public int? HrId { get; set; }
+    public int? AssigneeUserId { get; set; }
 }

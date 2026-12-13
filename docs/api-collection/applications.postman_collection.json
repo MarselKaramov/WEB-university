@@ -40,7 +40,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Нужен аналитик в проект\",\n  \"postId\": 2,\n  \"description\": \"Открыть вакансию аналитика на проект внедрения\"\n}"
+          "raw": "{\n  \"title\": \"Нужен аналитик в проект\",\n  \"post_id\": 2,\n  \"description\": \"Открыть вакансию аналитика на проект внедрения\"\n}"
         },
         "url": "{{baseUrl}}/api/applications"
       }
@@ -57,7 +57,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Ааа\",\n  \"postId\": 2,\n  \"description\": \"Описание длиннее десяти символов\"\n}"
+          "raw": "{\n  \"title\": \"Ааа\",\n  \"post_id\": 2,\n  \"description\": \"Описание длиннее десяти символов\"\n}"
         },
         "url": "{{baseUrl}}/api/applications"
       }
@@ -88,7 +88,7 @@
       }
     },
     {
-      "name": "5. Назначить HR (200)",
+      "name": "5. Назначить исполнителя (200)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -99,9 +99,9 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"hrId\": 5\n}"
+          "raw": "{\n  \"assigneeUserId\": 5\n}"
         },
-        "url": "{{baseUrl}}/api/applications/{{id}}/hr"
+        "url": "{{baseUrl}}/api/applications/{{id}}/assignee"
       }
     },
     {

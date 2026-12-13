@@ -9,7 +9,7 @@ const itemsStore = useItemsStore()
 
 const form = ref({
   title: '',
-  number: null,
+  post_id: null,
   description: '',
 })
 
@@ -18,7 +18,7 @@ const pending = ref(false)
 
 async function onCreate() {
   const title = form.value.title.trim()
-  const number = form.value.number
+  const post_id = form.value.post_id
   const description = form.value.description
 
   if (title.length < 5 || title.length > 80) {
@@ -26,8 +26,8 @@ async function onCreate() {
     return
   }
 
-  if (!Number.isInteger(number) || number <= 0) {
-    error.value = 'Номер должен быть целым числом больше нуля'
+  if (!Number.isInteger(post_id) || post_id <= 0) {
+    error.value = 'post_id должен быть целым числом больше нуля'
     return
   }
 
@@ -40,8 +40,8 @@ async function onCreate() {
   pending.value = true
 
   try {
-    await itemsStore.addItem({ title, number, description })
-    form.value = { title: '', number: null, description: '' }
+    await itemsStore.addItem({ title, post_id, description })
+    form.value = { title: '', post_id: null, description: '' }
     router.push('/list')
   } catch (e) {
     error.value = e.message
@@ -58,8 +58,8 @@ async function onCreate() {
     <label for="title">Тема, 5–80 символов</label>
     <input id="title" v-model="form.title" autofocus>
 
-    <label for="number">Номер заявки</label>
-    <input id="number" v-model.number="form.number" type="number">
+    <label for="post_id">Должность, post_id</label>
+    <input id="post_id" v-model.number="form.post_id" type="number">
 
     <label for="description">Описание, 10–500 символов</label>
     <textarea id="description" v-model="form.description"></textarea>

@@ -1,8 +1,11 @@
 # Матрица требований
 
-| Требование ЛР1        | Поле или сущность                                     | Запрос                              | Критерий |
-| --------------------- | ----------------------------------------------------- | ----------------------------------- | -------- |
-| Создать объект        | Application, title, description, postId, departmentId | POST /api/applications              | 1        |
-| Назначить исполнителя | Application.hrId                                      | PATCH /api/applications/{id}/hr     | 2        |
-| Назначить исполнителя | Application.techId                                    | PATCH /api/applications/{id}/tech   | 2        |
-| Перевести в работу    | Application.status                                    | PATCH /api/applications/{id}/status | 3        |
+Обязательный минимум — пять операций. Статусы: `New`, `InProgress`, `Closed`, `Cancelled`.
+
+| № | Требование | Поле или сущность | Запрос | Код |
+| - | ---------- | ----------------- | ------ | --- |
+| 1 | Создать объект | Application: title, post_id, description | POST /api/applications | 201 / 400 |
+| 2 | Получить список | Application | GET /api/applications | 200, пустой список — [] |
+| 3 | Получить одну запись | Application.id | GET /api/applications/{id} | 200 / 404 |
+| 4 | Назначить одного исполнителя | Application.assigneeUserId | PATCH /api/applications/{id}/assignee | 200 / 400 / 404 |
+| 5 | Сменить статус | Application.status | PATCH /api/applications/{id}/status | 200 / 400 / 404 / 409 |

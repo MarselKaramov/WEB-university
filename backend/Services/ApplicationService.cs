@@ -43,7 +43,7 @@ public class ApplicationService : IApplicationService
 
         if (request.PostId <= 0)
         {
-            throw new AppException(400, "postId должен быть целым числом больше нуля");
+            throw new AppException(400, "post_id должен быть целым числом больше нуля");
         }
 
         try
@@ -56,7 +56,7 @@ public class ApplicationService : IApplicationService
                 Description = description,
                 PostId = request.PostId,
                 Status = "New",
-                HrId = null
+                AssigneeUserId = null
             };
 
             _nextId++;
@@ -66,23 +66,23 @@ public class ApplicationService : IApplicationService
         catch (Exception ex) when (ex is not AppException)
         {
             _logger.LogError(
-                "CreateApplication failed; postId={PostId}; error={Error}",
+                "CreateApplication failed; post_id={PostId}; error={Error}",
                 request.PostId,
                 ex.GetType().Name);
             throw new AppException(500, "Внутренняя ошибка сервера");
         }
     }
 
-    public ApplicationResponse AssignHr(int id, AssignHrRequest request)
+    public ApplicationResponse Assign(int id, AssignRequest request)
     {
         var item = Find(id);
 
-        if (request.HrId <= 0)
+        if (request.AssigneeUserId <= 0)
         {
-            throw new AppException(400, "hrId должен быть целым числом больше нуля");
+            throw new AppException(400, "assigneeUserId должен быть целым числом больше нуля");
         }
 
-        item.HrId = request.HrId;
+        item.AssigneeUserId = request.AssigneeUserId;
         return ToResponse(item);
     }
 
@@ -96,9 +96,9 @@ public class ApplicationService : IApplicationService
             throw new AppException(400, "Статус должен быть New, InProgress, Closed или Cancelled");
         }
 
-        if (status == "InProgress" && item.HrId is null)
+        if (status == "InProgress" && item.AssigneeUserId is null)
         {
-            throw new AppException(409, "Нельзя перевести заявку в InProgress, пока HR-специалист не назначен");
+            throw new AppException(409, "Нельзя перевести заявку в InProgress, пока исполнитель не назначен");
         }
 
         item.Status = status;
@@ -121,7 +121,7 @@ public class ApplicationService : IApplicationService
             Description = item.Description,
             PostId = item.PostId,
             Status = item.Status,
-            HrId = item.HrId
+            AssigneeUserId = item.AssigneeUserId
         };
     }
 }

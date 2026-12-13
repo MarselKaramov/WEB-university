@@ -34,10 +34,10 @@ public class ApplicationsController : ControllerBase
         return Created($"/api/applications/{created.Id}", created);
     }
 
-    [HttpPatch("{id:int}/hr")]
-    public ApplicationResponse AssignHr(int id, AssignHrRequest request)
+    [HttpPatch("{id:int}/assignee")]
+    public ApplicationResponse Assign(int id, AssignRequest request)
     {
-        return _applications.AssignHr(id, request);
+        return _applications.Assign(id, request);
     }
 
     [HttpPatch("{id:int}/status")]

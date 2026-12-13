@@ -7,11 +7,11 @@
 | Запрос | Код |
 | --- | --- |
 | `GET /api/applications` на пустом списке | 200, `[]` |
-| `POST /api/applications` | 201, есть `id`, `number`, `status: "New"`, `hrId: null` |
+| `POST /api/applications` | 201, есть `id`, `number`, `status: "New"`, `assigneeUserId: null` |
 | `POST` с заголовком из трёх символов | 400 |
 | `GET /api/applications/999999` | 404 |
 | `PATCH /status` со статусом `InProgress` без HR | 409 |
-| `PATCH /hr`, затем `PATCH /status` | 200 и 200 |
+| `PATCH /assignee`, затем `PATCH /status` | 200 и 200 |
 
 `DELETE` нет.
 

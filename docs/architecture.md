@@ -26,7 +26,6 @@ PostgreSQL (localhost:5432)
 
 3. PostgreSQL
 
-- Хранит все данные: справочники Role, Department, Post, таблицы User,
-  Application, StatusHistory, Interview.
+- Хранит справочники Role, Department, Post и таблицы User, Application.
 - Обеспечивает персистентность: после перезапуска сервера записи на месте.
 - Не доступна из браузера напрямую

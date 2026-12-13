@@ -13,7 +13,7 @@
 | Поле | Тип          | Ключ | Обязательность | Описание                   |
 | ---- | ------------ | ---- | -------------- | -------------------------- |
 | id   | integer      | PK   | да             | Идентификатор              |
-| code | enum         |      | да             | Логин                      |
+| code | varchar(32)  |      | да             | Код роли                   |
 | name | varchar(255) |      | да             | Отображаемое название роли |
 
 enum code = DepartmentHead, HRHead, HRSpecialist, TechSpecialist
@@ -41,45 +41,17 @@ enum code = DepartmentHead, HRHead, HRSpecialist, TechSpecialist
 | Поле            | Тип          | Ключ | Обязательность | Описание                                                 |
 | --------------- | ------------ | ---- | -------------- | -------------------------------------------------------- |
 | id              | integer      | PK   | да             | Идентификатор                                            |
-| number          | integer      |      | да             | Номер заявки                                             |
+| number          | integer      | UNIQUE | да         | Человеческий номер заявки, отдельное поле от id          |
 | title           | varchar(80)  |      | да             | Заголовок                                                |
 | description     | varchar(500) |      | да             | Описание                                                 |
-| status          | enum         |      | да             | Статус                                                   |
-| postId          | integer      | FK   | да             | Ссылка на Post.id - требуемая должность                  |
+| status          | varchar(20)  |      | да             | Статус: New, InProgress, Closed, Cancelled               |
+| post_id         | integer      | FK   | да             | Ссылка на Post.id — требуемая должность                  |
 | departmentId    | integer      | FK   | да             | Ссылка на Department.id - отдел, который ищет сотрудника |
 | createdByUserId | integer      | FK   | да             | Ссылка на User.id — автор записи                         |
-| hrId            | integer      | FK   | нет            | Ссылка на User.id — назначенный HR-специалист            |
-| techId          | integer      | FK   | нет            | Ссылка на User.id — назначенный технический специалист   |
+| assigneeUserId  | integer      | FK   | нет            | Ссылка на User.id — назначенный исполнитель              |
 | createdAt       | timestamp    |      | да             | Дата создания                                            |
 
-enum status = New, InProgress, Closed, Cancelled
-
-# StatusHistory - история смены статусов
-
-| Поле            | Тип       | Ключ | Обязательность | Описание                                    |
-| --------------- | --------- | ---- | -------------- | ------------------------------------------- |
-| id              | integer   | PK   | да             | Идентификатор                               |
-| applicationId   | integer   | FK   | да             | Ссылка на Application.id                    |
-| fromStatus      | enum      |      | нет            | Предыдущий статус; null при создании заявки |
-| toStatus        | enum      |      | да             | Новый статус                                |
-| changedByUserId | integer   | FK   | да             | Ссылка на User.id                           |
-| changedAt       | timestamp |      | да             | Время изменения                             |
-
-enum status = New, InProgress, Closed, Cancelled
-
-# Interview - собеседование по заявке
-
-| Поле              | Тип          | Ключ | Обязательность | Описание                                                  |
-| ----------------- | ------------ | ---- | -------------- | --------------------------------------------------------- |
-| id                | integer      | PK   | да             | Идентификатор                                             |
-| applicationId     | integer      | FK   | да             | Ссылка на Application.id                                  |
-| interviewerUserId | integer      | FK   | да             | Ссылка на User.id — кто проводил (технический специалист) |
-| scheduledAt       | timestamp    |      | нет            | Плановая дата проведения собеседования                    |
-| conductedAt       | timestamp    |      | нет            | Фактическая дата и время проведения собеседования         |
-| result            | enum         |      | нет            | Результат собеседования                                   |
-| comment           | varchar(500) |      | нет            | Комментарий к собеседованию                               |
-
-enum result = Recommended, NotRecommended, null
+Допустимые значения status: New, InProgress, Closed, Cancelled.
 
 # ER-диаграмма
 
@@ -90,11 +62,7 @@ erDiagram
     Department ||--o{ Application : "отдел-заказчик"
     Post ||--o{ Application : "требуемая должность"
     User ||--o{ Application : "создаёт"
-    User ||--o{ Application : "назначен HR"
-    User ||--o{ Application : "назначен техспец"
-    Application ||--o{ StatusHistory : "история статусов"
-    Application ||--o{ Interview : "собеседования"
-    User ||--o{ Interview : "проводит"
+    User ||--o{ Application : "назначен исполнитель"
 ```
 
 # ER-модель
@@ -129,9 +97,9 @@ erDiagram
 
 У одной заявки одна требуемая должность.
 
-Реализация: Application.postId (FK) → Post.id (PK).
+Реализация: Application.post_id (FK) → Post.id (PK).
 
-Обязательность: postId обязателен.
+Обязательность: post_id обязателен.
 
 5. User → Application (автор) — один-ко-многим (1:N) Один пользователь (User)
    может создать много заявок.
@@ -144,71 +112,23 @@ erDiagram
 
 Кто: руководитель подразделения.
 
-6. User → Application (HR-специалист) — один-ко-многим (1:N), необязательная
-   Один пользователь с ролью HR-специалист может быть назначен на много заявок.
+6. User → Application (исполнитель) — один-ко-многим (1:N), необязательная.
+   Один пользователь может быть назначен на много заявок.
 
-У одной заявки не более одного назначенного HR.
+У одной заявки не более одного исполнителя.
 
-Реализация: Application.hrId (FK) → User.id (PK).
+Реализация: Application.assigneeUserId (FK) → User.id (PK).
 
-Обязательность: hrId необязателен (null, пока не назначен).
+Обязательность: assigneeUserId необязателен (null, пока не назначен).
 
-7. User → Application (технический специалист) — один-ко-многим (1:N),
-   необязательная Один технический специалист может быть назначен на много
-   заявок.
-
-У одной заявки не более одного назначенного техспеца.
-
-Реализация: Application.techId (FK) → User.id (PK).
-
-Обязательность: techId необязателен (null, пока не назначен).
-
-Связи 5, 6, 7 — это три разные роли одного User по отношению к заявке. Поэтому
-три отдельных FK на одну и ту же таблицу User.
-
-8. Application → StatusHistory — один-ко-многим (1:N) У одной заявки
-   (Application) много записей истории статусов.
-
-Одна запись истории принадлежит одной заявке.
-
-Реализация: StatusHistory.applicationId (FK) → Application.id (PK).
-
-Обязательность: applicationId обязателен.
-
-Смысл: каждая смена статуса — новая строка, история не теряется.
-
-9. User → StatusHistory — один-ко-многим (1:N) Один пользователь (User) может
-   изменить статус много раз (у многих заявок).
-
-У одной записи истории один автор изменения.
-
-Реализация: StatusHistory.changedByUserId (FK) → User.id (PK).
-
-Обязательность: changedByUserId обязателен.
-
-10. Application → Interview — один-ко-многим (1:N) У одной заявки (Application)
-    может быть несколько собеседований (повторные, разные специалисты).
-
-Одно собеседование принадлежит одной заявке.
-
-Реализация: Interview.applicationId (FK) → Application.id (PK).
-
-Обязательность: applicationId обязателен.
-
-11. User → Interview — один-ко-многим (1:N) Один пользователь (технический
-    специалист) может провести много собеседований.
-
-У одного собеседования один проводящий.
-
-Реализация: Interview.interviewerUserId (FK) → User.id (PK).
-
-Обязательность: interviewerUserId обязателен.
+Связи 5 и 6 — две разные роли одного User по отношению к заявке: автор и
+исполнитель. Поэтому два отдельных FK на одну и ту же таблицу User.
 
 # Проверка ЗНФ
 
 Названия справочников хранятся каждый в своей сущности один раз: должность — в
 Post, подразделение — в Department, роль — в Role. Заявка Application содержит
-внешние ключи postId и departmentId, а пользователь User — roleId и
+внешние ключи post_id и departmentId, а пользователь User — roleId и
 departmentId. Тексты названий в этих таблицах не дублируются. При переименовании
 должности, подразделения или роли меняется одна строка в соответствующем
 справочнике, и это автоматически отражается во всех связанных записях.

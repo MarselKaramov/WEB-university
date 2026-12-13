@@ -1,20 +1,14 @@
 Курс: Б1.В.ДЭ.01.02.02 · КГЭУ · семестр 1 · 2026/2027  
 Студент: Карамов Марсель Айратович · Группа: ТРИС-3-23 · Дата: 26.09.2026
 
-# Таблица API
+# Обязательный минимум: пять операций
 
-| Метод | Путь                              | Тело                                                        | Успех                            | Возможная ошибка |
-| ----- | --------------------------------- | ----------------------------------------------------------- | -------------------------------- | ---------------- |
-| GET   | /api/applications                 | —                                                           | 200, массив заявок или []        | —                |
-| GET   | /api/applications/{id}            | —                                                           | 200, объект заявки               | 404              |
-| POST  | /api/applications                 | title, description, postId, departmentId                    | 201, id, number, status: New 400 | 400              |
-| PATCH | /api/applications/{id}/hr         | hrId                                                        | 200, обновлённая заявка          | 404, 409         |
-| PATCH | /api/applications/{id}/tech       | techId                                                      | 200, обновлённая заявка          | 404, 409         |
-| PATCH | /api/applications/{id}/status     | status                                                      | 200, обновлённая заявка          | 404, 409         |
-| GET   | /api/applications/{id}/history    | —                                                           | 200, массив записей истории      | 404              |
-| GET   | /api/applications/{id}/interviews | —                                                           | 200, массив собеседований        | 404              |
-| POST  | /api/applications/{id}/interviews | interviewerUserId, scheduledAt, conductedAt,result, comment | 201, объект собеседования        | 400, 404         |
-| GET   | /api/posts                        | —                                                           | 200, массив должностей           | —                |
-| GET   | /api/departments                  | —                                                           | 200, массив подразделений        | —                |
-| GET   | /api/users?role=HRSpecialist      | —                                                           | 200, массив пользователей        | —                |
-| POST  | /api/auth/login                   | login, password                                             | 200, токен и роль                | 401              |
+Статусы только `New`, `InProgress`, `Closed`, `Cancelled`. В `InProgress` нельзя перейти, пока не заполнен `assigneeUserId`: это `409`.
+
+| № | Метод | Путь | Тело | Успех | Ошибка |
+| - | ----- | ---- | ---- | ----- | ------ |
+| 1 | POST | /api/applications | title, post_id, description | 201, id, number, status: New, assigneeUserId: null | 400 |
+| 2 | GET | /api/applications | — | 200, массив или [] | — |
+| 3 | GET | /api/applications/{id} | — | 200, объект заявки | 404 |
+| 4 | PATCH | /api/applications/{id}/assignee | assigneeUserId | 200, обновлённая заявка | 400, 404 |
+| 5 | PATCH | /api/applications/{id}/status | status | 200, обновлённая заявка | 400, 404, 409 |

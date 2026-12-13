@@ -38,16 +38,16 @@ psql -U postgres -d course_applications -f db/seed.sql
 psql -U postgres -d course_applications -f db/queries.sql
 ```
 
-Если `psql` не находится, он лежит в `C:\Program Files\PostgreSQL\18\bin`. Данные в PostgreSQL остаются после перезапуска службы.
+Имена маршрутов: заявка `/api/applications`, должность `post_id`, исполнитель `assigneeUserId`.
 
-Имена маршрутов: заявка `/api/applications`, должность `postId`, исполнитель `hrId`.
+Обязательные пять операций:
 
 | Метод и путь | Успех |
 | --- | --- |
-| `POST /api/applications` | 201, статус `New`, `hrId` пустой |
+| `POST /api/applications` | 201, статус `New`, `assigneeUserId` пустой |
 | `GET /api/applications` | 200, пустой список — `[]` |
 | `GET /api/applications/{id}` | 200 |
-| `PATCH /api/applications/{id}/hr` | 200, тело `{ "hrId": 5 }` |
+| `PATCH /api/applications/{id}/assignee` | 200, тело `{ "assigneeUserId": 5 }` |
 | `PATCH /api/applications/{id}/status` | 200, тело `{ "status": "InProgress" }` |
 
-При создании клиент передаёт только `title` (5–80), `postId` (целое больше нуля) и `description` (10–500). `id`, `number` и `status` задаёт сервер. В `InProgress` нельзя перейти, пока не назначен HR: это `409`. Коллекция запросов: `docs/api-collection/applications.postman_collection.json`.
+При создании клиент передаёт только `title` (5–80), `post_id` (целое больше нуля) и `description` (10–500). `id`, `number` и `status` задаёт сервер. В `InProgress` нельзя перейти, пока не назначен исполнитель: это `409`. Коллекция: `docs/api-collection/applications.postman_collection.json`, базовый URL `http://localhost:5000`.
