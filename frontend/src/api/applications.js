@@ -1,17 +1,27 @@
-import { createTicket as mockCreateTicket, getTickets as mockGetTickets } from './mockApplicaions.js'
-
-const USE_MOCK = true
 const baseUrl = import.meta.env.VITE_API_BASE_URL
+
+function messageFrom(status, data) {
+  if (typeof data?.message === 'string' && data.message) {
+    return data.message
+  }
+
+  if (typeof data?.detail === 'string' && data.detail) {
+    return data.detail
+  }
+
+  const messages = {
+    400: 'Некорректные данные запроса. Проверьте введённые значения.',
+    404: 'Заявка не найдена',
+    409: 'Конфликт. Проверьте исполнителя и статус.',
+    500: 'Внутренняя ошибка сервера. Повторите попытку позже.',
+  }
+
+  return messages[status] ?? `HTTP ${status}`
+}
 
 async function read({ ok, status, data }) {
   if (!ok) {
-    const messages = {
-      400: 'Некорректные данные запроса. Проверьте введённые значения.',
-      500: 'Внутренняя ошибка сервера. Повторите попытку позже.',
-    }
-
-    const message = messages[status] ?? `HTTP ${status}`
-    const error = new Error(message)
+    const error = new Error(messageFrom(status, data))
     error.status = status
     throw error
   }
@@ -40,22 +50,40 @@ async function request(url, options) {
   return { ok: response.ok, status: response.status, data }
 }
 
-export async function getTickets() {
-  const response = USE_MOCK
-    ? await mockGetTickets()
-    : await request(`${baseUrl}/api/applications`)
+function jsonOptions(method, body) {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }
+}
 
-  return read(response)
+export async function getTickets() {
+  return read(await request(`${baseUrl}/api/applications`))
+}
+
+export async function getTicket(id) {
+  return read(await request(`${baseUrl}/api/applications/${id}`))
 }
 
 export async function createTicket(body) {
-  const response = USE_MOCK
-    ? await mockCreateTicket(body)
-    : await request(`${baseUrl}/api/applications`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
+  return read(await request(`${baseUrl}/api/applications`, jsonOptions('POST', body)))
+}
 
-  return read(response)
+export async function assignTicket(id, assigneeUserId) {
+  return read(await request(
+    `${baseUrl}/api/applications/${id}/assignee`,
+    jsonOptions('PATCH', { assigneeUserId }),
+  ))
+}
+
+export async function getUsers() {
+  return read(await request(`${baseUrl}/api/users`))
+}
+
+export async function changeStatus(id, status) {
+  return read(await request(
+    `${baseUrl}/api/applications/${id}/status`,
+    jsonOptions('PATCH', { status }),
+  ))
 }

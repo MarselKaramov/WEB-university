@@ -1,6 +1,7 @@
 <script setup>
 import { storeToRefs } from 'pinia'
 import { onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import { useItemsStore } from '@/stores/items'
 
@@ -27,6 +28,7 @@ onMounted(() => {
           <th>Номер заявки</th>
           <th>Заголовок</th>
           <th>Статус</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -35,6 +37,9 @@ onMounted(() => {
           <td>{{ item.number }}</td>
           <td>{{ item.title }}</td>
           <td>{{ item.status }}</td>
+          <td>
+            <RouterLink :to="`/list/${item.id}`">Открыть</RouterLink>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -49,7 +54,7 @@ onMounted(() => {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  overflow-x: auto;
+  overflow: visible;
 }
 
 h1 {
@@ -94,5 +99,11 @@ td {
 
 tbody tr:nth-child(even) td {
   background: var(--bg);
+}
+
+a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
 }
 </style>

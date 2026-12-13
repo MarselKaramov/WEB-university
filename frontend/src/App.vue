@@ -15,8 +15,8 @@ import AppHeader from '@/components/AppHeader.vue'
 
 main {
   width: 100%;
-  max-width: 720px;
-  padding: 40px 20px;
+  max-width: 1080px;
+  padding: 24px 20px;
   display: flex;
   justify-content: center;
 }
