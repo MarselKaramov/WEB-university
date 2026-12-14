@@ -1,6 +1,15 @@
 **/bin/
 **/obj/
+**/node_modules/
+
+.env
+.env.*
+!.env.example
+!**/.env.example
 
 *.user
 *.pfx
 .vs/
+
+*.sql.dump
+*.backup

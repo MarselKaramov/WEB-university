@@ -1,20 +1,35 @@
-ФИО: Карамов Марсель Айратович 
-Тема: Платформа автоматизации HR-процессов
-Группа: ТРИС-3-23 
-Стек: Vue 3 + ASP.NET Core + PostgreSQL 
-Статус темы: жду утверждения
+ФИО: Карамов Марсель Айратович  
+Тема: Платформа автоматизации HR-процессов  
+Группа: ТРИС-3-23  
+Стек: Vue 3 + Vite · ASP.NET Core 10 · PostgreSQL · EF Core  
+Срок сдачи ЛР12 (ТРИС-3-23): 19.12.2026
 
-## Frontend
+## Версии (локальная разработка)
+
+| Компонент | Версия |
+| --- | --- |
+| Node.js | 22+ (для Vite 7) |
+| .NET SDK | 10.0.x |
+| EF Core tools | 10.0.16 (`dotnet ef`) |
+| PostgreSQL | 14+ (порт по умолчанию 5432) |
+
+Порты стенда: **Vue** `http://127.0.0.1:5173`, **API** `http://localhost:5000`, **PostgreSQL** — из строки подключения.
+
+## Быстрый старт
+
+### 1. База данных
 
 ```bash
-cd frontend
-npm install
-npm run dev
+createdb -U postgres course_applications
+cd backend
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_applications;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+dotnet user-secrets set "Jwt:Key" "учебная-строка-не-короче-32-символов-для-подписи-jwt"
+dotnet ef database update
 ```
 
-Открыть адрес Vite, обычно http://localhost:5173
+Пароли и строка подключения **только в user-secrets**, не в Git. Схема: `db/schema.sql`, пример данных: `db/seed.sql`. Таблица заявок — `applications`.
 
-## Backend
+### 2. Backend
 
 ```bash
 cd backend
@@ -22,37 +37,89 @@ dotnet restore
 dotnet run
 ```
 
-- API: http://localhost:5000
-- Swagger: http://localhost:5000/swagger (страница интерфейса: http://localhost:5000/swagger/index.html)
-- Заявки хранятся в PostgreSQL. Перед первым запуском нужна строка подключения в user-secrets и применённая миграция, см. раздел «База данных».
-- Вход — учебный JWT в заголовке `Authorization`. Cookie не используется.
-- Учебные учётки: `ivanova` / `Passw0rd!` (руководитель подразделения, создаёт заявки), `sidorov` / `Passw0rd!` (HR-специалист, назначает и меняет статус своих). Пароли в базе — hash Identity, не этот текст.
-- Ключ JWT тоже в user-secrets: `dotnet user-secrets set "Jwt:Key" "учебная-строка-не-короче-32-символов"`.
-- `/health` проверяет только доступность процесса (`liveness`), а не создание заявки.
+- Swagger: http://localhost:5000/swagger  
+- `/health` — liveness процесса, не проверка БД.
 
-## База данных
-
-Учебная база `course_applications`. Пароль только в user-secrets, в репозиторий он не записывается. Таблицы создаёт миграция EF Core. `db/schema.sql` остаётся справочником той же схемы с ЛР9.
+### 3. Frontend
 
 ```bash
-createdb -U postgres course_applications
-cd backend
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_applications;Username=postgres;Password=ВАШ_ПАРОЛЬ"
-dotnet ef database update
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-При старте API, если справочники пустые, сервер добавляет роли, подразделения, должности и пользователей. Пароли учебных учёток хэшируются библиотекой Identity (`Passw0rd!`). Пользователь `orlov` (id 5 при чистом seed) нужен примеру назначения.
+Открыть http://127.0.0.1:5173  
 
-Имена маршрутов: заявка `/api/applications`, должность `post_id`, исполнитель `assigneeUserId`.
+Режим ЛР12: `VITE_USE_MOCK=false`, запросы идут на API (прокси Vite `/api` → `localhost:5000` или `VITE_API_BASE_URL`). После смены `.env` перезапустите `npm run dev`. В DevTools → Network должны быть вызовы `/api/...` с ответами 200/201.
 
-Обязательные пять операций:
+### CORS
+
+На API разрешены origin: `http://127.0.0.1:5173`, `http://localhost:5173`. Вход — **JWT** в заголовке `Authorization: Bearer …`, cookie не используется.
+
+## Учебные учётки
+
+Пароль у всех: `Passw0rd!` (в БД — hash ASP.NET Identity).
+
+| Логин | Роль | Для сценария ЛР12 |
+| --- | --- | --- |
+| `ivanova` | Руководитель подразделения | создаёт заявку |
+| `petrova` | Руководитель HR | назначает исполнителя |
+| `sidorov` | HR-специалист | меняет статус **своей** назначенной заявки |
+| `orlov` | HR-специалист | запасной исполнитель (id 5 при чистом seed) |
+| `kozlov` | Технический специалист | только назначение |
+
+Матрица прав: `docs/role-matrix.md`.
+
+## Проверочный сценарий (ЛР12)
+
+Пройти **без правок SQL вручную**. Записать один `id` и `number` — они должны совпасть в UI, Network и PostgreSQL.
+
+1. Войти как **ivanova** → «Создание заявки» → тема, должность из списка, описание → «Создать» → в списке новая строка, статус `New`.
+2. Выйти → войти **petrova** → открыть эту заявку → выбрать исполнителя **Сидоров Павел** → «Назначить» (статус можно не трогать).
+3. Выйти → войти **sidorov** → та же заявка → статус `InProgress` → «Сменить статус».
+4. В Network: `POST /api/applications` (201), `PATCH …/assignee`, `PATCH …/status` с тем же `id`.
+5. В SQL:
+
+```sql
+SELECT id, number, title, status, assignee_user_id
+FROM applications
+WHERE id = /* ваш id */;
+```
+
+6. Остановить API (`Ctrl+C`), снова `dotnet run` → в UI список и карточка с тем же `id` и данными.
+
+Три критерия приёмки из ТЗ: `docs/acceptance-check.md`.  
+Известные ограничения: `docs/known-defects.md`.  
+Отчёт ЛР12: `docs/reports/lab-12.md`.
+
+## API (кратко)
 
 | Метод и путь | Успех |
 | --- | --- |
-| `POST /api/applications` | 201, статус `New`, `assigneeUserId` пустой |
-| `GET /api/applications` | 200, пустой список — `[]` |
-| `GET /api/applications/{id}` | 200 |
-| `PATCH /api/applications/{id}/assignee` | 200, тело `{ "assigneeUserId": 5 }` |
-| `PATCH /api/applications/{id}/status` | 200, тело `{ "status": "InProgress" }` |
+| `POST /api/auth/login` | 200 + token |
+| `POST /api/applications` | 201 (`DepartmentHead`) |
+| `GET /api/applications` | 200 |
+| `GET /api/applications/{id}` | 200 / 404 |
+| `GET /api/posts` | 200 (справочник должностей) |
+| `GET /api/users` | 200 |
+| `PATCH /api/applications/{id}/assignee` | 200, тело `{ "assigneeUserId": … }` |
+| `PATCH /api/applications/{id}/status` | 200; в `InProgress` без исполнителя — **409** |
 
-При создании клиент передаёт только `title` (5–80), `post_id` (целое больше нуля) и `description` (10–500). `id`, `number` и `status` задаёт сервер. В `InProgress` нельзя перейти, пока не назначен исполнитель: это `409`. Коллекция: `docs/api-collection/applications.postman_collection.json`, базовый URL `http://localhost:5000`.
+При создании: `title` (5–80), `post_id`, `description` (10–500). Коллекция: `docs/api-collection/applications.postman_collection.json`.
+
+## Структура репозитория
+
+```text
+├── README.md
+├── frontend/          # Vue 3, .env.example
+├── backend/           # API, Migrations/, Program.cs
+├── db/                # schema.sql, seed.sql, queries.sql
+└── docs/
+    ├── acceptance-check.md
+    ├── known-defects.md
+    ├── role-matrix.md
+    └── reports/       # в т.ч. lab-12.md
+```
+
+Не коммитить: `.env`, `node_modules`, `bin/`, `obj/`, дампы БД.

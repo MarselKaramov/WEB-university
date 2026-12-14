@@ -69,7 +69,7 @@ export const useItemsStore = defineStore('items', () => {
     current.value = null
 
     try {
-      await loadUsers()
+      await Promise.all([loadUsers(), loadPosts()])
       current.value = await getTicket(id)
     } catch (e) {
       error.value = e.message

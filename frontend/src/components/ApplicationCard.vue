@@ -11,13 +11,22 @@ const statuses = ['New', 'InProgress', 'Closed', 'Cancelled']
 const route = useRoute()
 const auth = useAuthStore()
 const itemsStore = useItemsStore()
-const { current, users, loading, error } = storeToRefs(itemsStore)
+const { current, posts, users, loading, error } = storeToRefs(itemsStore)
 const canAssign = computed(() => ['HRHead', 'HRSpecialist', 'TechSpecialist'].includes(auth.user?.role ?? ''))
 const canChangeStatus = computed(() => auth.user?.role === 'HRHead' || auth.user?.role === 'HRSpecialist')
 
 function userName(id) {
   return users.value.find((user) => user.id === id)?.fullName ?? 'не назначен'
 }
+
+const postName = computed(() => {
+  const postId = current.value?.postId ?? current.value?.post_id
+  if (!postId) {
+    return '—'
+  }
+
+  return posts.value.find((post) => post.id === postId)?.name ?? `id ${postId}`
+})
 
 const assigneeUserId = ref(null)
 const status = ref('New')
@@ -101,8 +110,8 @@ async function onChangeStatus() {
             <dd>{{ current.description }}</dd>
           </div>
           <div>
-            <dt>post_id</dt>
-            <dd>{{ current.post_id }}</dd>
+            <dt>Должность</dt>
+            <dd>{{ postName }}</dd>
           </div>
           <div>
             <dt>Статус</dt>
