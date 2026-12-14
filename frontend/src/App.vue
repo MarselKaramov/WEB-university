@@ -1,9 +1,12 @@
 <script setup>
+import { useAuthStore } from '@/stores/auth'
 import AppHeader from '@/components/AppHeader.vue'
+
+const auth = useAuthStore()
 </script>
 
 <template>
-  <AppHeader />
+  <AppHeader v-if="auth.isAuthenticated" />
 
   <main>
     <RouterView />
@@ -11,8 +14,6 @@ import AppHeader from '@/components/AppHeader.vue'
 </template>
 
 <style scoped>
-
-
 main {
   width: 100%;
   max-width: 1080px;

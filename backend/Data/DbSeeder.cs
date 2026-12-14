@@ -1,79 +1,103 @@
 using backend.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace backend.Data;
 
 public static class DbSeeder
 {
-    public static void Seed(AppDbContext db)
+    public const string TrainingPassword = "Passw0rd!";
+
+    private static readonly string[] DefaultPostNames =
+    [
+        "Аналитик",
+        "Разработчик",
+        "Тестировщик",
+        "DevOps-инженер",
+        "Менеджер проекта"
+    ];
+
+    public static void Seed(AppDbContext db, IPasswordHasher<User> hasher)
     {
-        if (db.Roles.Any())
+        if (!db.Roles.Any())
         {
+            db.Roles.Add(new Role { Code = "DepartmentHead", Name = "Руководитель подразделения" });
+            db.SaveChanges();
+            db.Roles.Add(new Role { Code = "HRHead", Name = "Руководитель HR-отдела" });
+            db.SaveChanges();
+            db.Roles.Add(new Role { Code = "HRSpecialist", Name = "HR-специалист" });
+            db.SaveChanges();
+            db.Roles.Add(new Role { Code = "TechSpecialist", Name = "Технический специалист" });
+            db.SaveChanges();
+
+            db.Departments.Add(new Department { Name = "Ланит-bpm" });
+            db.SaveChanges();
+            db.Departments.Add(new Department { Name = "Отдел HR" });
+            db.SaveChanges();
+        }
+
+        EnsurePosts(db);
+
+        EnsureUser(db, hasher, "ivanova", "Иванова Анна", 1, 1);
+        EnsureUser(db, hasher, "petrova", "Петрова Мария", 2, 2);
+        EnsureUser(db, hasher, "sidorov", "Сидоров Павел", 3, 2);
+        EnsureUser(db, hasher, "kozlov", "Козлов Илья", 4, 1);
+        EnsureUser(db, hasher, "orlov", "Орлов Сергей", 3, 2);
+    }
+
+    private static void EnsurePosts(AppDbContext db)
+    {
+        foreach (var name in DefaultPostNames)
+        {
+            if (db.Posts.Any(post => post.Name == name))
+            {
+                continue;
+            }
+
+            db.Posts.Add(new Post { Name = name });
+            db.SaveChanges();
+        }
+    }
+
+    private static void EnsureUser(
+        AppDbContext db,
+        IPasswordHasher<User> hasher,
+        string login,
+        string fullName,
+        int roleId,
+        int departmentId)
+    {
+        var user = db.Users.FirstOrDefault(item => item.Login == login);
+        if (user is null)
+        {
+            user = new User
+            {
+                Login = login,
+                FullName = fullName,
+                RoleId = roleId,
+                DepartmentId = departmentId,
+                PasswordHash = "pending"
+            };
+            user.PasswordHash = hasher.HashPassword(user, TrainingPassword);
+            db.Users.Add(user);
+            db.SaveChanges();
             return;
         }
 
-        db.Roles.Add(new Role { Code = "DepartmentHead", Name = "Руководитель подразделения" });
-        db.SaveChanges();
-        db.Roles.Add(new Role { Code = "HRHead", Name = "Руководитель HR-отдела" });
-        db.SaveChanges();
-        db.Roles.Add(new Role { Code = "HRSpecialist", Name = "HR-специалист" });
-        db.SaveChanges();
-        db.Roles.Add(new Role { Code = "TechSpecialist", Name = "Технический специалист" });
-        db.SaveChanges();
+        var needsHash = true;
+        try
+        {
+            needsHash = hasher.VerifyHashedPassword(user, user.PasswordHash, TrainingPassword)
+                == PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            needsHash = true;
+        }
 
-        db.Departments.Add(new Department { Name = "Ланит-bpm" });
-        db.SaveChanges();
-        db.Departments.Add(new Department { Name = "Отдел HR" });
-        db.SaveChanges();
-
-        db.Posts.Add(new Post { Name = "Аналитик" });
-        db.SaveChanges();
-        db.Posts.Add(new Post { Name = "Разработчик" });
-        db.SaveChanges();
-
-        db.Users.Add(new User
+        if (needsHash)
         {
-            Login = "ivanova",
-            PasswordHash = "dev-hash",
-            FullName = "Иванова Анна",
-            RoleId = 1,
-            DepartmentId = 1
-        });
-        db.SaveChanges();
-        db.Users.Add(new User
-        {
-            Login = "petrova",
-            PasswordHash = "dev-hash",
-            FullName = "Петрова Мария",
-            RoleId = 2,
-            DepartmentId = 2
-        });
-        db.SaveChanges();
-        db.Users.Add(new User
-        {
-            Login = "sidorov",
-            PasswordHash = "dev-hash",
-            FullName = "Сидоров Павел",
-            RoleId = 3,
-            DepartmentId = 2
-        });
-        db.SaveChanges();
-        db.Users.Add(new User
-        {
-            Login = "kozlov",
-            PasswordHash = "dev-hash",
-            FullName = "Козлов Илья",
-            RoleId = 4,
-            DepartmentId = 1
-        });
-        db.SaveChanges();
-        db.Users.Add(new User
-        {
-            Login = "orlov",
-            PasswordHash = "dev-hash",
-            FullName = "Орлов Сергей",
-            RoleId = 3,
-            DepartmentId = 2
-        });
-        db.SaveChanges();
+            user.PasswordHash = hasher.HashPassword(user, TrainingPassword);
+            db.SaveChanges();
+        }
     }
 }

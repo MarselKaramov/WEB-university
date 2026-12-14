@@ -3,13 +3,17 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import { useAuthStore } from '@/stores/auth'
 import { useItemsStore } from '@/stores/items'
 
 const statuses = ['New', 'InProgress', 'Closed', 'Cancelled']
 
 const route = useRoute()
+const auth = useAuthStore()
 const itemsStore = useItemsStore()
 const { current, users, loading, error } = storeToRefs(itemsStore)
+const canAssign = computed(() => ['HRHead', 'HRSpecialist', 'TechSpecialist'].includes(auth.user?.role ?? ''))
+const canChangeStatus = computed(() => auth.user?.role === 'HRHead' || auth.user?.role === 'HRSpecialist')
 
 function userName(id) {
   return users.value.find((user) => user.id === id)?.fullName ?? 'не назначен'
@@ -111,7 +115,7 @@ async function onChangeStatus() {
         </dl>
 
         <div class="actions">
-          <form @submit.prevent="onAssign">
+          <form v-if="canAssign" @submit.prevent="onAssign">
             <label for="assigneeUserId">Исполнитель</label>
             <select id="assigneeUserId" v-model.number="assigneeUserId">
               <option :value="null" disabled>Выберите пользователя</option>
@@ -120,7 +124,7 @@ async function onChangeStatus() {
             <button type="submit" :disabled="pending">Назначить</button>
           </form>
 
-          <form @submit.prevent="onChangeStatus">
+          <form v-if="canChangeStatus" @submit.prevent="onChangeStatus">
             <label for="status">Статус</label>
             <select id="status" v-model="status">
               <option v-for="item in statuses" :key="item" :value="item">{{ item }}</option>

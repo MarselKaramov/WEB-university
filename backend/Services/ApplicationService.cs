@@ -1,3 +1,4 @@
+using backend.Auth;
 using backend.Data;
 using backend.Dtos;
 using backend.Models;
@@ -9,13 +10,16 @@ namespace backend.Services;
 public class ApplicationService : IApplicationService
 {
     private static readonly HashSet<string> Statuses = ["New", "InProgress", "Closed", "Cancelled"];
+    private static readonly HashSet<string> AssignRoles = ["HRHead", "HRSpecialist", "TechSpecialist"];
 
     private readonly AppDbContext _db;
+    private readonly ICurrentUser _current;
     private readonly ILogger<ApplicationService> _logger;
 
-    public ApplicationService(AppDbContext db, ILogger<ApplicationService> logger)
+    public ApplicationService(AppDbContext db, ICurrentUser current, ILogger<ApplicationService> logger)
     {
         _db = db;
+        _current = current;
         _logger = logger;
     }
 
@@ -36,6 +40,11 @@ public class ApplicationService : IApplicationService
 
     public ApplicationResponse Create(CreateApplicationRequest request)
     {
+        if (_current.Role != "DepartmentHead")
+        {
+            throw new AppException(403, "Создавать заявку может только руководитель подразделения");
+        }
+
         var title = request.Title?.Trim() ?? "";
         var description = request.Description?.Trim() ?? "";
 
@@ -61,9 +70,7 @@ public class ApplicationService : IApplicationService
                 throw new AppException(400, "Должность с таким post_id не найдена");
             }
 
-            var author = _db.Users.OrderBy(user => user.Id).FirstOrDefault()
-                ?? throw new InvalidOperationException("В базе нет пользователя-автора");
-
+            var author = _db.Users.First(user => user.Id == _current.Id);
             var number = (_db.Applications.Max(item => (int?)item.Number) ?? 0) + 1;
             var item = new Application
             {
@@ -102,6 +109,11 @@ public class ApplicationService : IApplicationService
 
     public ApplicationResponse Assign(int id, AssignRequest request)
     {
+        if (!AssignRoles.Contains(_current.Role))
+        {
+            throw new AppException(403, "Назначать исполнителя может руководитель HR, HR-специалист или технический специалист");
+        }
+
         var item = Find(id);
 
         if (request.AssigneeUserId <= 0)
@@ -127,6 +139,22 @@ public class ApplicationService : IApplicationService
         if (!Statuses.Contains(status))
         {
             throw new AppException(400, "Статус должен быть New, InProgress, Closed или Cancelled");
+        }
+
+        if (_current.Role == "HRHead")
+        {
+            // Руководитель HR по ТЗ меняет статус любой заявки.
+        }
+        else if (_current.Role == "HRSpecialist")
+        {
+            if (item.AssigneeUserId != _current.Id)
+            {
+                throw new AppException(403, "HR-специалист меняет статус только своей заявки");
+            }
+        }
+        else
+        {
+            throw new AppException(403, "Менять статус может руководитель HR или назначенный HR-специалист");
         }
 
         if (status == "InProgress" && item.AssigneeUserId is null)

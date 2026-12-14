@@ -1,21 +1,37 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { useAuthStore } from '@/stores/auth'
 import ApplicationPage from '@/pages/ApplicationPage.vue'
 import CreateFormPage from '@/pages/CreateFormPage.vue'
 import ItemsPage from '@/pages/ItemsPage.vue'
-import LoginPage from '@/pages/LoginPage.vue'
+import LoginView from '@/views/LoginView.vue'
 
 const routes = [
   { path: '/', redirect: '/login' },
-  { path: '/login', name: 'Login', component: LoginPage },
+  { path: '/login', name: 'Login', component: LoginView, meta: { public: true } },
   { path: '/new', name: 'New', component: CreateFormPage },
   { path: '/list', name: 'List', component: ItemsPage },
   { path: '/list/:id', name: 'Application', component: ApplicationPage },
+  { path: '/:pathMatch(.*)*', redirect: '/login' },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+
+  if (!auth.isAuthenticated) {
+    return to.meta.public ? true : '/login'
+  }
+
+  if (to.meta.public) {
+    return '/list'
+  }
+
+  return true
 })
 
 export default router

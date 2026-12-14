@@ -7,11 +7,13 @@ import {
   createTicket,
   getTicket,
   getTickets,
+  getPosts,
   getUsers,
 } from '@/api/applications'
 
 export const useItemsStore = defineStore('items', () => {
   const items = ref([])
+  const posts = ref([])
   const users = ref([])
   const current = ref(null)
   const loading = ref(false)
@@ -53,6 +55,14 @@ export const useItemsStore = defineStore('items', () => {
     users.value = await getUsers()
   }
 
+  async function loadPosts() {
+    if (posts.value.length > 0) {
+      return
+    }
+
+    posts.value = await getPosts()
+  }
+
   async function loadItem(id) {
     loading.value = true
     error.value = ''
@@ -88,11 +98,13 @@ export const useItemsStore = defineStore('items', () => {
 
   return {
     items,
+    posts,
     users,
     current,
     loading,
     error,
     loadItems,
+    loadPosts,
     loadItem,
     addItem,
     assignItem,

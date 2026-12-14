@@ -7,5 +7,10 @@
   },
   "ConnectionStrings": {
     "Default": "Host=localhost;Port=5432;Database=course_applications;Username=postgres;Password="
+  },
+  "Jwt": {
+    "Issuer": "course-applications",
+    "Audience": "course-applications",
+    "Key": ""
   }
 }

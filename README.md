@@ -25,6 +25,9 @@ dotnet run
 - API: http://localhost:5000
 - Swagger: http://localhost:5000/swagger (страница интерфейса: http://localhost:5000/swagger/index.html)
 - Заявки хранятся в PostgreSQL. Перед первым запуском нужна строка подключения в user-secrets и применённая миграция, см. раздел «База данных».
+- Вход — учебный JWT в заголовке `Authorization`. Cookie не используется.
+- Учебные учётки: `ivanova` / `Passw0rd!` (руководитель подразделения, создаёт заявки), `sidorov` / `Passw0rd!` (HR-специалист, назначает и меняет статус своих). Пароли в базе — hash Identity, не этот текст.
+- Ключ JWT тоже в user-secrets: `dotnet user-secrets set "Jwt:Key" "учебная-строка-не-короче-32-символов"`.
 - `/health` проверяет только доступность процесса (`liveness`), а не создание заявки.
 
 ## База данных
@@ -38,7 +41,7 @@ dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Da
 dotnet ef database update
 ```
 
-При старте API, если справочники пустые, сервер добавляет роли, подразделения, должности и пользователей. У пользователей в поле `password_hash` стоит заглушка `dev-hash`. Пользователь с id 5 нужен примеру `assigneeUserId` из коллекции.
+При старте API, если справочники пустые, сервер добавляет роли, подразделения, должности и пользователей. Пароли учебных учёток хэшируются библиотекой Identity (`Passw0rd!`). Пользователь `orlov` (id 5 при чистом seed) нужен примеру назначения.
 
 Имена маршрутов: заявка `/api/applications`, должность `post_id`, исполнитель `assigneeUserId`.
 

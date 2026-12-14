@@ -1,9 +1,7 @@
-<script setup lang="ts">
-import LoginForm from '@/components/LoginForm.vue'
+<script setup>
+import LoginView from '@/views/LoginView.vue'
 </script>
 
 <template>
-	<LoginForm/>	
+  <LoginView />
 </template>
-
-<style scoped></style>
