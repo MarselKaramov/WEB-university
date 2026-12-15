@@ -13,7 +13,17 @@ const auth = useAuthStore()
 const itemsStore = useItemsStore()
 const { current, posts, users, loading, error } = storeToRefs(itemsStore)
 const canAssign = computed(() => ['HRHead', 'HRSpecialist', 'TechSpecialist'].includes(auth.user?.role ?? ''))
-const canChangeStatus = computed(() => auth.user?.role === 'HRHead' || auth.user?.role === 'HRSpecialist')
+const canChangeStatus = computed(() => {
+  if (auth.user?.role === 'HRHead') {
+    return true
+  }
+
+  if (auth.user?.role === 'HRSpecialist') {
+    return current.value?.assigneeUserId === auth.user?.userId
+  }
+
+  return false
+})
 
 function userName(id) {
   return users.value.find((user) => user.id === id)?.fullName ?? 'не назначен'

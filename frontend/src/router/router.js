@@ -31,6 +31,10 @@ router.beforeEach((to) => {
     return '/list'
   }
 
+  if (to.path === '/new' && auth.user?.role !== 'DepartmentHead') {
+    return '/list'
+  }
+
   return true
 })
 

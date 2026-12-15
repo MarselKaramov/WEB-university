@@ -90,8 +90,14 @@ WHERE id = /* ваш id */;
 6. Остановить API (`Ctrl+C`), снова `dotnet run` → в UI список и карточка с тем же `id` и данными.
 
 Три критерия приёмки из ТЗ: `docs/acceptance-check.md`.  
-Известные ограничения: `docs/known-defects.md`.  
-Отчёт ЛР12: `docs/reports/lab-12.md`.
+Известные ограничения: `docs/known-defects.md`.
+
+### ЛР13 · предзащита
+
+- Чеклист сдачи и демо 7 мин: `docs/predefense-check.md`
+- Отчёт и дефекты: `docs/reports/lab13/lab-13.md`
+- Записка (markdown): `docs/kursovaya-zapiska.md`
+- Отчёт ЛР12: `docs/reports/lab-12.md`
 
 ## API (кратко)
 
@@ -118,8 +124,10 @@ WHERE id = /* ваш id */;
 └── docs/
     ├── acceptance-check.md
     ├── known-defects.md
+    ├── predefense-check.md
+    ├── kursovaya-zapiska.md
     ├── role-matrix.md
-    └── reports/       # в т.ч. lab-12.md
+    └── reports/       # lab-12.md, lab13/lab-13.md
 ```
 
 Не коммитить: `.env`, `node_modules`, `bin/`, `obj/`, дампы БД.
