@@ -16,7 +16,8 @@
 | Действие | Руководитель подразделения | HR-специалист | Гость (не вошёл) |
 | --- | --- | --- | --- |
 | `POST /api/applications` создать | да → 201 | нет → 403 | нет → 401 |
-| `PATCH /api/applications/{id}/assignee` назначить | нет → 403 | да | нет → 401 |
+| `PATCH /api/applications/{id}/assignee` назначить | нет → 403 | да, кроме себя → иначе 400 | нет → 401 |
+| `GET /api/users/me` профиль | да | да | нет → 401 |
 | `PATCH /api/applications/{id}/status` своей записи | нет → 403 | да, если он `assigneeUserId` | нет → 401 |
 | `PATCH /api/applications/{id}/status` чужой записи | нет → 403 | нет → 403 | нет → 401 |
 | `GET /api/applications` список | да | да | нет → 401 |

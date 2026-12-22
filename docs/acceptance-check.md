@@ -23,7 +23,8 @@ PostgreSQL** без ручных правок в БД.
 SQL для доказательства (таблица проекта — `applications`, не `tickets`):
 
 ```sql
-SELECT id, number, title, status, assignee_user_id
-FROM applications
-WHERE id = /* ваш id */;
+SELECT a.id, a.number, a.title, s.code AS status, a.assignee_user_id
+FROM applications AS a
+JOIN application_statuses AS s ON s.id = a.status_id
+WHERE a.id = /* ваш id */;
 ```

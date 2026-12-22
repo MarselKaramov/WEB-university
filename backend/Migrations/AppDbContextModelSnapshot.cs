@@ -61,11 +61,9 @@ namespace backend.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("post_id");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                    b.Property<int>("StatusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_id");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -87,12 +85,41 @@ namespace backend.Migrations
                     b.HasIndex("PostId")
                         .HasDatabaseName("applications_post_id_idx");
 
-                    b.HasIndex("Status")
-                        .HasDatabaseName("applications_status_idx");
+                    b.HasIndex("StatusId")
+                        .HasDatabaseName("applications_status_id_idx");
 
-                    b.ToTable("applications", null, t =>
+                    b.ToTable("applications", (string)null);
+                });
+
+            modelBuilder.Entity("backend.Models.ApplicationStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("application_statuses", null, t =>
                         {
-                            t.HasCheckConstraint("applications_status_check", "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
+                            t.HasCheckConstraint("application_statuses_code_check", "code IN ('New', 'InProgress', 'Closed', 'Cancelled')");
                         });
                 });
 
@@ -242,6 +269,14 @@ namespace backend.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("backend.Models.ApplicationStatus", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Status");
                 });
 
             modelBuilder.Entity("backend.Models.User", b =>

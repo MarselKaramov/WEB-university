@@ -25,6 +25,14 @@ enum code = DepartmentHead, HRHead, HRSpecialist, TechSpecialist
 | id   | integer      | PK   | да             | Идентификатор          |
 | name | varchar(120) |      | да             | Название подразделения |
 
+# ApplicationStatus - справочник статусов заявки.
+
+| Поле | Тип         | Ключ | Обязательность | Описание                                      |
+| ---- | ----------- | ---- | -------------- | --------------------------------------------- |
+| id   | integer     | PK   | да             | Идентификатор                                 |
+| code | varchar(20) |      | да             | Код для API: New, InProgress, Closed, Cancelled |
+| name | varchar(40) |      | да             | Название: Новый, В работе, Закрыт, Отменен    |
+
 # Users - пользователи системы.
 
 | Поле         | Тип          | Ключ | Обязательность | Описание                |
@@ -44,14 +52,14 @@ enum code = DepartmentHead, HRHead, HRSpecialist, TechSpecialist
 | number          | integer      | UNIQUE | да         | Человеческий номер заявки, отдельное поле от id          |
 | title           | varchar(80)  |      | да             | Заголовок                                                |
 | description     | varchar(500) |      | да             | Описание                                                 |
-| status          | varchar(20)  |      | да             | Статус: New, InProgress, Closed, Cancelled               |
+| status_id       | integer      | FK   | да             | Ссылка на ApplicationStatus.id                           |
 | post_id         | integer      | FK   | да             | Ссылка на Post.id — требуемая должность                  |
 | departmentId    | integer      | FK   | да             | Ссылка на Department.id - отдел, который ищет сотрудника |
 | createdByUserId | integer      | FK   | да             | Ссылка на User.id — автор записи                         |
 | assigneeUserId  | integer      | FK   | нет            | Ссылка на User.id — назначенный исполнитель              |
 | createdAt       | timestamp    |      | да             | Дата создания                                            |
 
-Допустимые значения status: New, InProgress, Closed, Cancelled.
+Допустимые коды статуса хранятся в `application_statuses.code`: New, InProgress, Closed, Cancelled. В заявке лежит только `status_id`.
 
 # ER-диаграмма
 
@@ -61,6 +69,7 @@ erDiagram
     Department ||--o{ User : "место работы"
     Department ||--o{ Application : "отдел-заказчик"
     Post ||--o{ Application : "требуемая должность"
+    ApplicationStatus ||--o{ Application : "статус заявки"
     User ||--o{ Application : "создаёт"
     User ||--o{ Application : "назначен исполнитель"
 ```
@@ -124,11 +133,19 @@ erDiagram
 Связи 5 и 6 — две разные роли одного User по отношению к заявке: автор и
 исполнитель. Поэтому два отдельных FK на одну и ту же таблицу User.
 
+7. ApplicationStatus → Application — один-ко-многим (1:N). Один статус может
+   стоять у многих заявок. У одной заявки один статус.
+
+Реализация: Application.status_id (FK) → ApplicationStatus.id (PK).
+
+Обязательность: status_id обязателен.
+
 # Проверка ЗНФ
 
 Названия справочников хранятся каждый в своей сущности один раз: должность — в
-Post, подразделение — в Department, роль — в Role. Заявка Application содержит
-внешние ключи post_id и departmentId, а пользователь User — roleId и
-departmentId. Тексты названий в этих таблицах не дублируются. При переименовании
-должности, подразделения или роли меняется одна строка в соответствующем
-справочнике, и это автоматически отражается во всех связанных записях.
+Post, подразделение — в Department, роль — в Role, статус — в ApplicationStatus.
+Заявка Application содержит внешние ключи post_id, departmentId и status_id, а
+пользователь User — roleId и departmentId. Тексты названий в этих таблицах не
+дублируются. При переименовании должности, подразделения, роли или статуса
+меняется одна строка в соответствующем справочнике, и это автоматически
+отражается во всех связанных записях.

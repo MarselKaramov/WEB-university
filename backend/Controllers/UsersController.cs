@@ -22,4 +22,10 @@ public class UsersController : ControllerBase
     {
         return _users.GetAll();
     }
+
+    [HttpGet("me")]
+    public ProfileResponse GetMe()
+    {
+        return _users.GetMe();
+    }
 }

@@ -5,6 +5,7 @@ import ApplicationPage from '@/pages/ApplicationPage.vue'
 import CreateFormPage from '@/pages/CreateFormPage.vue'
 import ItemsPage from '@/pages/ItemsPage.vue'
 import LoginView from '@/views/LoginView.vue'
+import ProfilePage from '@/pages/ProfilePage.vue'
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -12,6 +13,7 @@ const routes = [
   { path: '/new', name: 'New', component: CreateFormPage },
   { path: '/list', name: 'List', component: ItemsPage },
   { path: '/list/:id', name: 'Application', component: ApplicationPage },
+  { path: '/profile', name: 'Profile', component: ProfilePage },
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ]
 

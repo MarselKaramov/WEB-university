@@ -16,6 +16,7 @@
 | `AssigneeUserId` | `assignee_user_id` |
 | `DepartmentId` | `department_id` |
 | `CreatedByUserId` | `created_by_user_id` |
+| `StatusId` | `status_id` |
 
 ## Рестарт
 

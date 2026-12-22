@@ -38,7 +38,7 @@
 | Создать | `POST /api/applications` | 201 |
 | Назначить | Карточка `/list/13` и `PATCH /api/applications/13/assignee` | 200, исполнитель Иванова Анна, `assigneeUserId: 1` |
 | Смена статуса | `PATCH /api/applications/13/status` | 200. На карточке статус `New` |
-| Та же строка в БД | `SELECT id, number, title, status, assignee_user_id FROM applications WHERE id = 13` | сверить с карточкой: number 11, статус `New`, `assignee_user_id` 1 |
+| Та же строка в БД | `SELECT a.id, a.number, a.title, s.code AS status, a.assignee_user_id FROM applications AS a JOIN application_statuses AS s ON s.id = a.status_id WHERE a.id = 13` | сверить с карточкой: number 11, статус `New`, `assignee_user_id` 1 |
 
 `POST /api/applications` → 201.
 

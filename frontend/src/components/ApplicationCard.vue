@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import { translate } from '@/helpers/translate'
 import { useAuthStore } from '@/stores/auth'
 import { useItemsStore } from '@/stores/items'
 
@@ -13,6 +14,9 @@ const auth = useAuthStore()
 const itemsStore = useItemsStore()
 const { current, posts, users, loading, error } = storeToRefs(itemsStore)
 const canAssign = computed(() => ['HRHead', 'HRSpecialist', 'TechSpecialist'].includes(auth.user?.role ?? ''))
+const assignableUsers = computed(() =>
+  users.value.filter((user) => user.id !== auth.user?.userId),
+)
 const canChangeStatus = computed(() => {
   if (auth.user?.role === 'HRHead') {
     return true
@@ -125,7 +129,7 @@ async function onChangeStatus() {
           </div>
           <div>
             <dt>Статус</dt>
-            <dd>{{ current.status }}</dd>
+            <dd>{{ translate(current.status) }}</dd>
           </div>
           <div>
             <dt>Исполнитель</dt>
@@ -138,7 +142,7 @@ async function onChangeStatus() {
             <label for="assigneeUserId">Исполнитель</label>
             <select id="assigneeUserId" v-model.number="assigneeUserId">
               <option :value="null" disabled>Выберите пользователя</option>
-              <option v-for="user in users" :key="user.id" :value="user.id">{{ user.fullName }}</option>
+              <option v-for="user in assignableUsers" :key="user.id" :value="user.id">{{ user.fullName }}</option>
             </select>
             <button type="submit" :disabled="pending">Назначить</button>
           </form>
@@ -146,7 +150,7 @@ async function onChangeStatus() {
           <form v-if="canChangeStatus" @submit.prevent="onChangeStatus">
             <label for="status">Статус</label>
             <select id="status" v-model="status">
-              <option v-for="item in statuses" :key="item" :value="item">{{ item }}</option>
+              <option v-for="item in statuses" :key="item" :value="item">{{ translate(item) }}</option>
             </select>
             <button type="submit" :disabled="pending">Сменить статус</button>
           </form>

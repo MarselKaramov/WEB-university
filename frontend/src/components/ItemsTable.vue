@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { translate } from '@/helpers/translate'
 
 import { useItemsStore } from '@/stores/items'
 
@@ -36,7 +37,7 @@ onMounted(() => {
           <td>{{ item.id }}</td>
           <td>{{ item.number }}</td>
           <td>{{ item.title }}</td>
-          <td>{{ item.status }}</td>
+          <td>{{ translate(item.status) }}</td>
           <td>
             <RouterLink :to="`/list/${item.id}`">Открыть</RouterLink>
           </td>

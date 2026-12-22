@@ -3,6 +3,7 @@ export {
   changeStatus,
   createTicket,
   getPosts,
+  getProfile,
   getTicket,
   getTickets,
   getUsers,

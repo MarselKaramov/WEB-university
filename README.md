@@ -82,9 +82,10 @@ npm run dev
 5. В SQL:
 
 ```sql
-SELECT id, number, title, status, assignee_user_id
-FROM applications
-WHERE id = /* ваш id */;
+SELECT a.id, a.number, a.title, s.code AS status, a.assignee_user_id
+FROM applications AS a
+JOIN application_statuses AS s ON s.id = a.status_id
+WHERE a.id = /* ваш id */;
 ```
 
 6. Остановить API (`Ctrl+C`), снова `dotnet run` → в UI список и карточка с тем же `id` и данными.
@@ -109,7 +110,8 @@ WHERE id = /* ваш id */;
 | `GET /api/applications/{id}` | 200 / 404 |
 | `GET /api/posts` | 200 (справочник должностей) |
 | `GET /api/users` | 200 |
-| `PATCH /api/applications/{id}/assignee` | 200, тело `{ "assigneeUserId": … }` |
+| `GET /api/users/me` | 200, профиль и число назначенных заявок |
+| `PATCH /api/applications/{id}/assignee` | 200, тело `{ "assigneeUserId": … }`; себя назначить нельзя — **400** |
 | `PATCH /api/applications/{id}/status` | 200; в `InProgress` без исполнителя — **409** |
 
 При создании: `title` (5–80), `post_id`, `description` (10–500). Коллекция: `docs/api-collection/applications.postman_collection.json`.

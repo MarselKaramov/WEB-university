@@ -18,6 +18,8 @@ public static class DbSeeder
 
     public static void Seed(AppDbContext db, IPasswordHasher<User> hasher)
     {
+        EnsureStatuses(db);
+
         if (!db.Roles.Any())
         {
             db.Roles.Add(new Role { Code = "DepartmentHead", Name = "Руководитель подразделения" });
@@ -42,6 +44,25 @@ public static class DbSeeder
         EnsureUser(db, hasher, "sidorov", "Сидоров Павел", 3, 2);
         EnsureUser(db, hasher, "kozlov", "Козлов Илья", 4, 1);
         EnsureUser(db, hasher, "orlov", "Орлов Сергей", 3, 2);
+    }
+
+    private static void EnsureStatuses(AppDbContext db)
+    {
+        EnsureStatus(db, "New", "Новый");
+        EnsureStatus(db, "InProgress", "В работе");
+        EnsureStatus(db, "Closed", "Закрыт");
+        EnsureStatus(db, "Cancelled", "Отменен");
+    }
+
+    private static void EnsureStatus(AppDbContext db, string code, string name)
+    {
+        if (db.ApplicationStatuses.Any(status => status.Code == code))
+        {
+            return;
+        }
+
+        db.ApplicationStatuses.Add(new ApplicationStatus { Code = code, Name = name });
+        db.SaveChanges();
     }
 
     private static void EnsurePosts(AppDbContext db)

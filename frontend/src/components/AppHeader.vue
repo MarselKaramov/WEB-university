@@ -20,6 +20,7 @@ function onLogout() {
     <nav>
       <RouterLink v-if="canCreate" to="/new">Создание заявки</RouterLink>
       <RouterLink to="/list">Список</RouterLink>
+      <RouterLink to="/profile">Профиль</RouterLink>
       <span class="who">{{ auth.user.fullName }}</span>
       <button type="button" @click="onLogout">Выйти</button>
     </nav>

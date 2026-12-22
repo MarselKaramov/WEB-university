@@ -23,6 +23,10 @@ export async function getUsers() {
   return request(`${baseUrl}/api/users`)
 }
 
+export async function getProfile() {
+  return request(`${baseUrl}/api/users/me`)
+}
+
 export async function getPosts() {
   return request(`${baseUrl}/api/posts`)
 }

@@ -26,6 +26,7 @@ public class ApplicationService : IApplicationService
     public List<ApplicationResponse> GetAll()
     {
         return _db.Applications
+            .Include(item => item.Status)
             .OrderByDescending(item => item.CreatedAt)
             .AsNoTracking()
             .ToList()
@@ -72,6 +73,7 @@ public class ApplicationService : IApplicationService
 
             var author = _db.Users.First(user => user.Id == _current.Id);
             var number = (_db.Applications.Max(item => (int?)item.Number) ?? 0) + 1;
+            var newStatus = StatusByCode("New");
             var item = new Application
             {
                 Number = number,
@@ -79,7 +81,8 @@ public class ApplicationService : IApplicationService
                 Description = description,
                 PostId = request.PostId,
                 DepartmentId = author.DepartmentId,
-                Status = "New",
+                StatusId = newStatus.Id,
+                Status = newStatus,
                 CreatedAt = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified),
                 CreatedByUserId = author.Id,
                 AssigneeUserId = null
@@ -126,6 +129,11 @@ public class ApplicationService : IApplicationService
             throw new AppException(400, "Пользователь с таким assigneeUserId не найден");
         }
 
+        if (request.AssigneeUserId == _current.Id)
+        {
+            throw new AppException(400, "Нельзя назначить себя исполнителем");
+        }
+
         item.AssigneeUserId = request.AssigneeUserId;
         _db.SaveChanges();
         return ToResponse(item);
@@ -136,7 +144,8 @@ public class ApplicationService : IApplicationService
         var item = Find(id);
         var status = request.Status ?? "";
 
-        if (!Statuses.Contains(status))
+        var statusRow = _db.ApplicationStatuses.FirstOrDefault(itemStatus => itemStatus.Code == status);
+        if (statusRow is null || !Statuses.Contains(status))
         {
             throw new AppException(400, "Статус должен быть New, InProgress, Closed или Cancelled");
         }
@@ -162,15 +171,24 @@ public class ApplicationService : IApplicationService
             throw new AppException(409, "Нельзя перевести заявку в InProgress, пока исполнитель не назначен");
         }
 
-        item.Status = status;
+        item.StatusId = statusRow.Id;
+        item.Status = statusRow;
         _db.SaveChanges();
         return ToResponse(item);
     }
 
     private Application Find(int id)
     {
-        return _db.Applications.FirstOrDefault(item => item.Id == id)
+        return _db.Applications
+            .Include(item => item.Status)
+            .FirstOrDefault(item => item.Id == id)
             ?? throw new AppException(404, "Заявка не найдена");
+    }
+
+    private ApplicationStatus StatusByCode(string code)
+    {
+        return _db.ApplicationStatuses.FirstOrDefault(item => item.Code == code)
+            ?? throw new AppException(500, "Справочник статусов не заполнен");
     }
 
     private static bool IsDuplicateNumber(DbUpdateException ex)
@@ -189,7 +207,7 @@ public class ApplicationService : IApplicationService
             Title = item.Title,
             Description = item.Description,
             PostId = item.PostId,
-            Status = item.Status,
+            Status = item.Status?.Code ?? "",
             AssigneeUserId = item.AssigneeUserId
         };
     }
