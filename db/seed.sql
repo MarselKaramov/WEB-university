@@ -20,11 +20,12 @@ INSERT INTO application_statuses (id, code, name) VALUES
     (3, 'Closed', 'Закрыт'),
     (4, 'Cancelled', 'Отменен');
 
+-- password_hash: ASP.NET Identity (PasswordHasher), учебный пароль Passw0rd!
 INSERT INTO users (id, login, password_hash, full_name, role_id, department_id) VALUES
-    (1, 'ivanova', 'dev-hash', 'Иванова Анна', 1, 1),
-    (2, 'petrova', 'dev-hash', 'Петрова Мария', 2, 2),
-    (3, 'sidorov', 'dev-hash', 'Сидоров Павел', 3, 2),
-    (4, 'kozlov', 'dev-hash', 'Козлов Илья', 4, 1);
+    (1, 'ivanova', 'AQAAAAIAAYagAAAAEH0jtdYG+KZDSVqggvIFvabXz5NCV9DNyS7oAKd/wsZPfbVX8Fujne3Jt5YGwv/3qg==', 'Иванова Анна', 1, 1),
+    (2, 'petrova', 'AQAAAAIAAYagAAAAEOCBh6l+sqVW+WS0l7h3o0PBSg1QSnyfCB0SMmtrvqz9AwC7MxzcVEWELfVrRz4Bcg==', 'Петрова Мария', 2, 2),
+    (3, 'sidorov', 'AQAAAAIAAYagAAAAEJHgf9RSvqFuy7Yj9zbck/Z7KhkCbGQLoGaQp1r2r36sJ+Z8TlGnWLbTozFTg1fCOQ==', 'Сидоров Павел', 3, 2),
+    (4, 'kozlov', 'AQAAAAIAAYagAAAAEHTxQTAr6S3XtwWhr6v3snpMM1T/pGBSL3EW0HF8s8baibpZ4I3O5DoozNC3GIwUnA==', 'Козлов Илья', 4, 1);
 
 INSERT INTO applications (
     id, number, title, description, post_id, department_id,
